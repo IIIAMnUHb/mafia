@@ -20,7 +20,7 @@ module.exports = class MafiaTime extends Interaction {
      */
     async execute(interaction, args) {
         let mafia = await Service.database.findMafia({
-            thread: interaction.channel.id
+            thread: interaction.channel?.id || interaction.channelId
         });
         if(!mafia) {
             return interaction.reply({
@@ -60,25 +60,13 @@ module.exports = class MafiaTime extends Interaction {
             ),
             ...['openchat', 'closechat'].includes(newTime) ? [] : mafia.members
             .filter(e => e.alive)
-            .map(x => 
-                interaction.client.rest.put(
-                    Routes.channelPermission(mafia.channels.voice, x.id), {
-                        body: overwriteToBits({
-                            type: 1,
-                            ...config.permissions.player[['day', 'offmaintenance'].includes(newTime) ? 2 : 3],
-                            ...mafia.mode == 'web' ? {
-                                allow: config.permissions.player[['day', 'offmaintenance'].includes(newTime) ? 2 : 3].allow.concat(['Stream'])
-                            } : {}
-                        })
-                    }
-                ).catch((e) => { return console.log('Ошибка в установке прав VOICE: ', e) })
-                .then(() => interaction.client.rest.patch(
+            .map(x => interaction.client.rest.patch(
                     Routes.guildMember(interaction.guild.id, x.id), {
                         body: {
-                            channel_id: mafia.channels.voice
+                            mute: !['day', 'offmaintenance'].includes(newTime)
                         }
                     }
-                ).catch(() => { return }))
+                ).catch(() => { return })
             )
         ]).finally(() => {
             console.log('Каналы изменены за', Date.now()-time)
@@ -126,7 +114,7 @@ module.exports = class MafiaTime extends Interaction {
         await Service.database.editMafia(mafia._id, obj);
 
         mafia = await Service.database.findMafia({
-            thread: interaction.channel.id
+            thread: interaction.channel?.id || interaction.channelId
         });
         
         

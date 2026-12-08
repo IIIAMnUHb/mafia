@@ -23,6 +23,25 @@ module.exports = class MafiaPings extends Interaction {
             })
         };
 
+        if(args[0] == 'autoping') {
+            if(mafia.autoPing) {
+                return interaction.reply({
+                    flags: ['Ephemeral'],
+                    content: '> Автосбор уже **запущен**. Он будет выключен автоматически после того как наберется **10 игроков**.'
+                }).catch(() => { return });
+            }
+            await Service.database.editMafia(mafia._id, {
+                $set: {
+                    autoPing: Date.now()
+                }
+            });
+            interaction.reply({
+                flags: ['Ephemeral'],
+                content: '> Автосбор **запущен**.'
+            }).catch(() => { return });
+            return;
+        }
+
         const param = {
             'voice': 'pingMembers',
             'role': 'pingRole'

@@ -13,6 +13,7 @@ module.exports = class MafiaAction extends Interaction {
      * @param {Array<string>} args 
      */
     async execute(interaction, args) {
+        
         let mafia = await Service.database.findMafia({
             thread: interaction.channel.id
         });
@@ -82,8 +83,7 @@ module.exports = class MafiaAction extends Interaction {
                     Routes.guildMember(interaction.guild.id, playerObject.id),
                     {
                         body: {
-                            nick: "",
-                            channel_id: mafia.channels.voice
+                            nick: ""
                         }
                     }
                 ).catch(() => { return });
@@ -91,7 +91,7 @@ module.exports = class MafiaAction extends Interaction {
                     await interaction.client.rest.patch(
                         Routes.guildMember(mafia.server.id, playerObject.id), {
                             body: {
-                                communication_disabled_until: new Date(Date.now()+(1000*60*60*1)).toISOString()
+                                roles: []
                             }
                         }
                     ).catch(() => { return });
@@ -163,16 +163,21 @@ module.exports = class MafiaAction extends Interaction {
                                 playerObject.folls||playerObject.warns ? 
                                 `[${[playerObject.folls?`Ф:${playerObject.folls}`:'', playerObject.warns?`П:${playerObject.warns}`:''].filter(Boolean).join(' ')}]`
                                 :''
-                            }`,
-                            channel_id: mafia.channels.voice
+                            }`
                         }
                     }
                 ).catch(() => { return });
                 if(['don', 'mafia'].includes(playerObject.role)) {
+                    const mafiaServer = await Service.database.getServerInfo(mafia.server.id);
                     await interaction.client.rest.patch(
                         Routes.guildMember(mafia.server.id, playerObject.id), {
                             body: {
-                                communication_disabled_until: null
+                                roles: [
+                                    {
+                                        don: mafiaServer.roles[1],
+                                        mafia: mafiaServer.roles[2]
+                                    }[playerObject.role]
+                                ]
                             }
                         }
                     ).catch(() => { return });

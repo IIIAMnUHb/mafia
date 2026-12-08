@@ -15,7 +15,7 @@ module.exports = class MafiaAction extends Interaction {
     async execute(interaction, args) {
         console.log(args);
         let mafia = await Service.database.findMafia({
-            thread: interaction.channel.id,
+            thread: interaction.channel?.id || interaction.channelId,
             owner: interaction.user.id
         });
         if(!mafia) {
@@ -39,7 +39,7 @@ module.exports = class MafiaAction extends Interaction {
                 { body: Service.messages.generateMenu(mafia) }
             )
         }
-
+        console.log(action, args, interaction.customId)
         if (action == 'start') {
             if(mafia.state != 'picks') {
                 updateMessage(mafia);
@@ -153,7 +153,7 @@ module.exports = class MafiaAction extends Interaction {
             );
 
             await Promise.all([
-                await interaction.client.channels.fetch(mafia.channels.text)
+                interaction.client.channels.fetch(mafia.channels.text)
                     .catch(() => { return })
                     .then(async text => {
                         if (!text) return;
@@ -181,7 +181,7 @@ module.exports = class MafiaAction extends Interaction {
                             }]
                         ]);
                     }),
-                await interaction.client.channels.fetch(mafia.channels.voice)
+                interaction.client.channels.fetch(mafia.channels.voice)
                     .catch(() => { return })
                     .then(async voice => {
                         if (!voice) return;
@@ -189,10 +189,6 @@ module.exports = class MafiaAction extends Interaction {
                             ...voice.permissionOverwrites.cache
                                 .filter(e => !mafia.members.some(j => j.id == e.id))
                                 .filter(e => e.id != config.guild).values(),
-                            ...mafia.members.map(x => ({
-                                id: x.id,
-                                ...config.permissions.player[3]
-                            })),
                             ...[{
                                 id: config.guild,
                                 allow: [
@@ -214,7 +210,7 @@ module.exports = class MafiaAction extends Interaction {
                     Routes.guildMember(interaction.guild.id, x.id), {
                         body: {
                             nick: (i+1).toString().padStart(2, '0'),
-                            channel_id: mafia.channels.voice
+                            mute: true
                         }
                     }
                 )
@@ -633,7 +629,37 @@ module.exports = class MafiaAction extends Interaction {
                                 }]
                             }]:[]
                         ]
-                        }).catch(()=>{ return; });
+                        }).catch(()=>{ return; })
+                        // user?.send({
+                        //     embeds: [{
+                        //         title: 'Вы: '+(gameRoles[x.role]),
+                        //         description: gameRolesDescription[x.role],
+                        //         thumbnail: {
+                        //             url: user.displayAvatarURL()
+                        //         },
+                        //         color: gameRolesColors[x.role]
+                        //     }],
+                        //     components: [
+                        //         ...['commissar','doctor'].includes(x.role)?[{
+                        //             type: 1,
+                        //             components: [{
+                        //                 type: 2,
+                        //                 label: 'Подтвердить получение роли',
+                        //                 style: 3,
+                        //                 custom_id: `mafia.roleaction#${x.role}#${mafia._id}`
+                        //             }]
+                        //         }]:[],
+                        //         ...['mafia', 'don'].includes(x.role)?[{
+                        //             type: 1,
+                        //             components: [{
+                        //                 type: 2,
+                        //                 label: 'Зайти на сервер мафии',
+                        //                 style: 5,
+                        //                 url: `https://discord.gg/${(x.role=='don'?donLink:mafiaLinks.pop()).code}`
+                        //             }]
+                        //         }]:[]
+                        //     ]
+                        // }).catch((e) => { return console.log(`[Раздача ролей | ОШИБКА ОТПРАВКИ СООБЩЕНИЯ] ${JSON.stringify(e)}`) })
                     })
             ));
         } else if (action == 'sendcheck') {
@@ -858,6 +884,11 @@ module.exports = class MafiaAction extends Interaction {
                     }
                 )
             )).catch(() => { return });
+        } else if (action == 'limit') {
+            const limitInteraction = require('./MafiaSlots');
+            const int = new limitInteraction();
+            int.execute(interaction, []);
+            updateMessage(mafia);
         }
     }
 }

@@ -141,6 +141,7 @@ module.exports = {
             ]
         },
         messages: { // Player search, preset message.
+            pingAuto: '<@&11111111111111111111> Мафия активно собирает игроков! Присоединяйся!', // Auto-role mention, sends this every 10 minutes to mafia text channel
             pingRole: '<@&11111111111111111111> Заходите на мафию +$count', // Role mention when short on players | $count - number of players missing
             pingMembers: 'Игра начинается. Зайдите в голосовой канал $channel\n$pings' // Player mentions on launch | $channel - mafia channel | $pings - mentions of all players separated by ", "
         }

@@ -11,7 +11,7 @@ const client = new Client({
     ]
 });
 
-Service.init();
+Service.init(client);
 
 client.rest.on('rateLimited', (info) => {
   console.log('Rate limit hit:', info);

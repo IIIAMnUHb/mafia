@@ -5,146 +5,6 @@ function emojiParser(string) {
 }
 module.exports = class Messages {
     constructor () {}
-    generateMafiaTEMP(gameObject, flags) {
-        if(gameObject.owner == '1199639783157268482') {
-            return this.generateMafiaTEMP(gameObject, flags);
-        }
-        const gameStates = {
-            picks: 'Поиск людей',
-            game: 'Идёт игра',
-            final: 'Финал'
-        };
-        const gameTimes = {
-            day: 'День',
-            night: 'Ночь',
-            maintenance: 'Тех-Пауза'
-        }
-        const gameRoles = {
-            civilian: 'Мирный житель',
-            commissar: 'Комиссар',
-            doctor: 'Доктор',
-            mafia: 'Мафия',
-            don: 'Дон',
-            nothing: 'Нету'
-        };
-                    // `> Alive players **[${gameObject.members.filter(e => e.alive).filter(e => ['mafia', 'don'].includes(e.role)).length}/10]**`
-                    // `> Alive mafia **[${gameObject.members.filter(e => ['mafia', 'don'].includes(e.role) && e.alive).length}/3]**`)
-        return {
-            content: `<@!${gameObject.owner}>`,
-            embeds:[{
-                title: 'Панель управления Мафией.',
-                description: [
-                    `Статус игры: **${gameStates[gameObject.state]}**`,
-                    `Время: **${gameTimes[gameObject.time]}**`,
-                    ``,
-                    `> Живые игроки **[${gameObject.members.filter(e => e.alive).length}/10]**`,
-                    `> Живая мафия **[${gameObject.members.filter(e => e.alive && ['mafia','don'].includes(e.role)).length}/3]**`,
-                    ...gameObject.members.slice(0, 10).map((x,i) => `${config.slotIcons[i]} <@!${x.id}> | Роль: **${gameRoles[x.role]}** | Ф[**${x.folls}**] П[**${x.warns}**] | **${x.alive?'Жив':'Мёртв'}**`),
-                ].join('\n')
-            }],
-            components: [
-                {
-                    type: 1,
-                    components: new Array(5).fill(1).map((x,i) => ({
-                        type: 2,
-                        custom_id: `mafia.punish#foll#${(x+i)-1}`,
-                        label: `Ф${(x+i).toString().padStart(2, '0')}`,
-                        style: 1
-                    }))
-                },
-                {
-                    type: 1,
-                    components: new Array(5).fill(1).map((x,i) => ({
-                        type: 2,
-                        custom_id: `mafia.punish#warn#${(x+i)-1}`,
-                        label: `П${(x+i).toString().padStart(2, '0')}`,
-                        style: 4
-                    }))
-                },
-                {
-                    type: 1,
-                    components: new Array(5).fill(6).map((x,i) => ({
-                        type: 2,
-                        custom_id: `mafia.punish#foll#${(x+i)-1}`,
-                        label: `Ф${(x+i).toString().padStart(2, '0')}`,
-                        style: 1
-                    }))
-                },
-                {
-                    type: 1,
-                    components: new Array(5).fill(6).map((x,i) => ({
-                        type: 2,
-                        custom_id: `mafia.punish#warn#${(x+i)-1}`,
-                        label: `П${(x+i).toString().padStart(2, '0')}`,
-                        style: 4
-                    }))
-                },
-                {
-                    type: 1,
-                    components: [{
-                        type: 3,
-                        placeholder: 'Дополнительные опции',
-                        options: [
-                            ...gameObject.state == 'picks'?[{
-                                label: 'Начать игру',
-                                value: 'start'
-                            },{
-                                label: 'Удалить всех кто не в войсе',
-                                value: 'remove_11'
-                            }, ...gameObject.members.slice(0, 10).map((x,i) => ({
-                                label: `Удалить игрока #${(i+1).toString().padStart(2, '0')}`,
-                                value: `remove_`+i
-                            }))]:[],
-                            ...gameObject.state == 'game'?[{
-                                label: 'Убить игрока',
-                                value: 'kill'
-                            },{
-                                label: 'Чек / Хилл',
-                                description: 'Отправить Комиссару и доктору меню выбора',
-                                value: 'sendcheck'
-                            },{
-                                label: 'Сменить время суток',
-                                value: 'switchtime'
-                            },{
-                                label: 'Отправить голосование',
-                                value: 'sendvote'
-                            },{
-                                label: 'Убрать фолл',
-                                value: 'delete_foll'
-                            },{
-                                label: 'Убрать пред',
-                                value: 'delete_warn'
-                            },{
-                                label: 'Воскресить игрока',
-                                value: 'revive'
-                            },{
-                                label: 'Лучший ход',
-                                value: 'beststep'
-                            },{
-                                label: 'Отправить роли',
-                                value: 'sendroles'
-                            },{
-                                label: 'Зарандомить роли',
-                                value: 'randomroles'
-                            },{
-                                label: 'Закончить игру', // +
-                                value: 'stop'
-                            }]:[],
-                            ...['picks', 'game']?[{
-                                label: 'Передать хоста',
-                                value: 'changeowner'
-                            }]:[],
-                            ...['final', 'picks'].includes(gameObject.state)?[{
-                                label: 'Удалить комнату', // +
-                                value: 'delete'
-                            }]:[]
-                        ],
-                        custom_id: `mafia.actions`
-                    }]
-                },
-            ]
-        }
-    }
     generateMafia(gameObject, flags) {
         const gameTimes = {
             day: 'День',
@@ -194,6 +54,12 @@ module.exports = class Messages {
                                             style: 2,
                                             label: 'Пингануть роль Mafia',
                                             custom_id: 'mafia.ping#role'
+                                        },
+                                        {
+                                            type: 2,
+                                            style: 2,
+                                            label: 'Автосбор',
+                                            custom_id: 'mafia.ping#autoping'
                                         }
                                     ] : [
                                         {
@@ -214,6 +80,12 @@ module.exports = class Messages {
                                         style: 2,
                                         label: "Удалить стол",
                                         custom_id: 'mafia.actions#delete'
+                                    },
+                                    {
+                                        type: 2,
+                                        style: 2,
+                                        label: "Слоты",
+                                        custom_id: 'mafia.slots'
                                     }
                                 ]
                             }
@@ -324,6 +196,10 @@ module.exports = class Messages {
                                 {
                                     label: 'Голосование',
                                     value: 'sendvote'
+                                },
+                                {
+                                    label: 'Ограничить слоты',
+                                    value: 'limit'
                                 },
                                 {
                                     label: 'Завершить игру',
