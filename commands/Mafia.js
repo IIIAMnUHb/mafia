@@ -327,6 +327,22 @@ class Mafia extends Command {
                     body: { status: GuildScheduledEventStatus.Active }
                 }
             );
+
+            await interaction.client.rest.post(
+                Routes.channelMessages(pregameObject.channels.thread), {
+                    body: {
+                        components: [{
+                            type:1,
+                            components: [{
+                                type: 2,
+                                label: 'Отключить событие [одноразово]',
+                                style: 4,
+                                custom_id: 'mafia.tv#'+schedule.id
+                            }]
+                        }]
+                    }
+                }
+            )
         } else if (subcommand == 'admin') {
             if(!interaction.member?.roles?.cache?.find(e => config.adm.includes(e.id))) {
                 return interaction.editReply({

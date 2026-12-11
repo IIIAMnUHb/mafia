@@ -43,6 +43,21 @@ module.exports = class MafiaTime extends Interaction {
 
         if(action == 'create') {
             const values = interaction?.values?.map(x => Number(x)) || args[1].split(':').map(x => Number(x));
+
+            if(values.length < 2) {
+                return interaction.reply({
+                    flags: 'Ephemeral',
+                    content: `> Выбрано менее **2-х человек**`
+                }).catch(() => { return });
+            }
+
+            if(mafia.state != 'game') {
+                return interaction.reply({
+                    flags: 'Ephemeral',
+                    content: `> Игра **завершена** или не успела **начаться**`
+                }).catch(() => { return });
+            }
+
             const preVote = {
                 mafia: mafia._id,
                 state: 'waiting',
