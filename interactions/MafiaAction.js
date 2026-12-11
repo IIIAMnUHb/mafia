@@ -205,7 +205,7 @@ module.exports = class MafiaAction extends Interaction {
                     })
             ]).catch(() => { return; })
             
-            await Promise.all(mafia.members.map((x,i) => 
+            Promise.all(mafia.members.map((x,i) => 
                 interaction.client.rest.patch(
                     Routes.guildMember(interaction.guild.id, x.id), {
                         body: {
@@ -225,7 +225,12 @@ module.exports = class MafiaAction extends Interaction {
             ])).catch((reason) => {
                 console.log('Failed to apply nicknames to all',reason)
             });
-            
+
+            interaction.channel.send({
+                flags: ['IsComponentsV2'],
+                ...Service.messages.generatePreVote([])
+            }).catch(() => { return; });
+
             await updateMessage(mafia);
         } else if (action == 'switchtime') {
             interaction.reply({

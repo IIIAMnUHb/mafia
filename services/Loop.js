@@ -17,7 +17,7 @@ class Loop {
                 autoPing: { $ne: null }
             });
             for(const mafia of mafiaList.filter(e => e.autoPing < Date.now())) {
-                if(mafia.members >= 10) {
+                if(mafia.members.length >= 10) {
                     await this.db.editMafia(mafia._id, {
                         $set: { autoPing: null }
                     });

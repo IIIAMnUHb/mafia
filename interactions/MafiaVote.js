@@ -15,6 +15,14 @@ module.exports = class MafiaTime extends Interaction {
     async execute(interaction, args) {
 
         const action = args[0];
+
+        if(action == 'prevote') {
+            interaction.update({
+                ...Service.messages.generatePreVote(args.slice(1))
+            }).catch(() => { return });
+            return;
+        }
+
         let mafia = await Service.database.findMafia({
             ...action == 'vote' ? 
             { text: interaction.channel.id } :
@@ -32,9 +40,9 @@ module.exports = class MafiaTime extends Interaction {
                 { body: Service.messages.generateMafia(mafia) }
             )
         }
-        
+
         if(action == 'create') {
-            const values = interaction.values.map(x => Number(x));
+            const values = interaction?.values?.map(x => Number(x)) || args[1].split(':').map(x => Number(x));
             const preVote = {
                 mafia: mafia._id,
                 state: 'waiting',

@@ -511,6 +511,75 @@ module.exports = class Messages {
             }
         }
     }
+    generatePreVote(args) {
+        // args[0] - clicked on button
+        // args[1] - candidatures joined by ':'
+        // mafia.vote#prevote#0#1:4:8:9
+        
+        const [ act, candstr ] = args;
+        let candidates = candstr?.split(':').filter(Boolean)||[];
+        if(act == 'clear') {
+            candidates = [];
+        } else if (act) {
+            if(candidates.includes(act)) { 
+                candidates = candidates.filter(e => e != act);
+            } else {
+                candidates.push(act);
+            }
+        }
+
+        return {
+            components: [
+                {
+                    type: 17,
+                    components: [{
+                            type: 10,
+                            content: "## Голосование\n\nВыставляйте кандидатуры кнопками ниже во время **речей игроков**.\nДалее просто нажмите на кнопку **Создать голосование**\n\n> Выставленные кандидатуры:\n"+candidates.map(x => Number(x)).map((x,i) => `${i+1}. ${config.slotIcons[x]}`).join('\n')
+                        },{
+                            type: 1,
+                            components: new Array(5).fill(null).map((_,i) => ({
+                                style: 1,
+                                type: 2,
+                                label: `${i+1}`,
+                                custom_id: `mafia.vote#prevote#${i}#${candidates.join(':')}`,
+                            }))
+                        },{
+                            type: 1,
+                            components: new Array(5).fill(null).map((_,i) => ({
+                                style: 1,
+                                type: 2,
+                                label: `${i+6}`,
+                                custom_id: `mafia.vote#prevote#${i+5}#${candidates.join(':')}`,
+                            }))
+                        },{
+                            type: 14,
+                            spacing: 2
+                        },{
+                            type: 1,
+                            components: [
+                                {
+                                    style: 3,
+                                    type: 2,
+                                    custom_id: `mafia.vote#create#${candidates.join(':')}`,
+                                    label: "Создать голосование"
+                                },
+                                {
+                                    style: 4,
+                                    type: 2,
+                                    custom_id: "mafia.vote#prevote#clear",
+                                    label: "Очистить голсоование"
+                                }
+                            ]
+                        },
+                        {
+                            type: 10,
+                            content: "-# Данное сообщение ни как не привязано к вашему столу, выставлять и начинать голсоование может кто угодно - кто видит данное меню"
+                        }
+                    ]
+                }
+            ]
+        }
+    }
     administrateMafia(allGames) {
         const gameStates = {
             picks: 'Поиск людей',
