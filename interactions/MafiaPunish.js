@@ -55,7 +55,7 @@ module.exports = class MafiaPunish extends Interaction {
             }
         });
         mafia = await Service.database.findMafia({
-            owner: interaction.user.id
+            _id: mafia._id
         });
         const player = mafia.members[id];
         updateMessage(mafia);

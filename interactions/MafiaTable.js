@@ -62,7 +62,7 @@ module.exports = class MafiaAction extends Interaction {
         ).catch(() => { return });
 
         mafia = await Service.database.findMafia({
-            thread: mafia.channels.thread
+            _id: mafia._id
         });
         
         updateMessage(mafia);

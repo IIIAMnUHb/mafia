@@ -47,7 +47,7 @@ module.exports = class MafiaTime extends Interaction {
             }
         });
         mafia = await Service.database.findMafia({
-            owner: interaction.user.id
+            _id: mafia._id
         });
         await interaction.client.rest.post(
             Routes.channelMessages(mafia.channels.text), {

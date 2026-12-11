@@ -114,7 +114,7 @@ module.exports = class MafiaTime extends Interaction {
         await Service.database.editMafia(mafia._id, obj);
 
         mafia = await Service.database.findMafia({
-            thread: interaction.channel?.id || interaction.channelId
+            _id: mafia._id
         });
         
         

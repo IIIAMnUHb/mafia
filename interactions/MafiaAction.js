@@ -39,7 +39,7 @@ module.exports = class MafiaAction extends Interaction {
                 { body: Service.messages.generateMenu(mafia) }
             )
         }
-        console.log(action, args, interaction.customId)
+        
         if (action == 'start') {
             if(mafia.state != 'picks') {
                 updateMessage(mafia);
