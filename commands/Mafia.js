@@ -68,9 +68,13 @@ class Mafia extends Command {
         const subcommand = interaction.options.getSubcommand();
         if(subcommand == 'create') {
             const gameMode = interaction.options.get('mode').value;
+
+            await interaction.deferReply({
+                flags: ['Ephemeral']
+            })
+
             if(!interaction.member.roles.cache.find(e => config.use.includes(e.id))) {
-                return interaction.reply({
-                    flags: ['Ephemeral'],
+                return interaction.editReply({
                     embeds:[{
                         title: 'Недостаточно прав',
                         description: 'У вас недостаточно прав чтобы **создавать мафию**.',
@@ -86,8 +90,7 @@ class Mafia extends Command {
             });
 
             if (activeMafia) {
-                return interaction.reply({
-                    flags: ['Ephemeral'],
+                return interaction.editReply({
                     embeds: [{
                         title: 'Мафия уже создана',
                         description: `У вас есть активная <#${activeMafia.channels.text}>`,
@@ -99,8 +102,7 @@ class Mafia extends Command {
             }
 
             if (!await Service.database.freeServerCount()) {
-                return interaction.reply({
-                    flags: ['Ephemeral'],
+                return interaction.editReply({
                     embeds: [{
                         title: 'Серверы заняты',
                         description: 'Все сервера заняты, попробуйте позже.',
@@ -111,7 +113,20 @@ class Mafia extends Command {
                 });
             }
 
-            interaction.reply({
+            const channels = await interaction.guild.channels.fetch();
+            if(channels.size >= 498) {
+                return interaction.editReply({
+                    embeds: [{
+                        title: 'Лимит каналов на сервере',
+                        description: 'На сервере достигнут **лимит каналов**. Попробуйте позже',
+                        thumbnail: {
+                            url: interaction.user.displayAvatarURL()
+                        }
+                    }]
+                });
+            }
+
+            interaction.editReply({
                 flags: ['Ephemeral'],
                 embeds: [{
                     title: 'Мафия создаётся',
@@ -314,7 +329,7 @@ class Mafia extends Command {
             );
         } else if (subcommand == 'admin') {
             if(!interaction.member?.roles?.cache?.find(e => config.adm.includes(e.id))) {
-                return interaction.reply({
+                return interaction.editReply({
                     flags: ['Ephemeral'],
                     embeds:[{
                         title: 'Недостаточно прав',
@@ -328,7 +343,7 @@ class Mafia extends Command {
 
             const allMafias = await Service.database.findAllMafia();
             
-            interaction.reply(Service.messages.administrateMafia(allMafias)).catch(() => { return; });
+            interaction.editReply(Service.messages.administrateMafia(allMafias)).catch(() => { return; });
         }
     }
 }

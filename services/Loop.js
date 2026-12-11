@@ -9,6 +9,7 @@ class Loop {
     constructor(database, client) {
         this.db = database;
         this.client = client;
+        this.playersWaiting();
     }
     playersWaiting() {
         setInterval(async () => {
@@ -23,14 +24,14 @@ class Loop {
                     continue;
                 }
                 this.client.rest.post(
-                    Routes.channel(mafia.channels.text), {
+                    Routes.channelMessages(mafia.channels.text), {
                         body: {
                             content: `> ${config.messages.pingAuto}`,
                             components: [{
                                 type: 1,
                                 components: [{
                                     type: 2,
-                                    label: `> ${10-mafia.members.length} / ${10} <`,
+                                    label: `> ${mafia.members.length} / 10 <`,
                                     style: 5,
                                     url: `https://discord.com/channels/${config.guild}/${mafia.channels.text}/${mafia.channels.chatMessage}`
                                 }]
@@ -44,7 +45,7 @@ class Loop {
                     }
                 });
             }
-        }, 1000);
+        }, 10000);
     }
 }
 module.exports = Loop

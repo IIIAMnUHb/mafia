@@ -6,11 +6,9 @@ const fs = require('fs');
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMessageReactions,
-        GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers,
-        GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildMembers
+        GatewayIntentBits.GuildVoiceStates
     ]
 });
-
 Service.init(client);
 
 client.rest.on('rateLimited', (info) => {
