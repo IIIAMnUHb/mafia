@@ -25,9 +25,14 @@ module.exports = class MafiaPings extends Interaction {
 
         if(args[0] == 'autoping') {
             if(mafia.autoPing) {
+                await Service.database.editMafia(mafia._id, {
+                    $set: {
+                        autoPing: null
+                    }
+                });
                 return interaction.reply({
                     flags: ['Ephemeral'],
-                    content: '> Автосбор уже **запущен**. Он будет выключен автоматически после того как наберется **10 игроков**.'
+                    content: '> Автосбор **отключён**.'
                 }).catch(() => { return });
             }
             await Service.database.editMafia(mafia._id, {
@@ -35,11 +40,11 @@ module.exports = class MafiaPings extends Interaction {
                     autoPing: Date.now()
                 }
             });
-            interaction.reply({
+            return interaction.reply({
                 flags: ['Ephemeral'],
                 content: '> Автосбор **запущен**.'
             }).catch(() => { return });
-            return;
+            
         }
 
         const param = {
