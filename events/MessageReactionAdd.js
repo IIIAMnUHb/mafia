@@ -6,6 +6,9 @@ const { config } = require('../config');
  * @param {MessageReaction} reaction 
  * @param {User} user 
  */
+
+const channelsCache = new Map();
+// id: true - is mafia
 module.exports = async (reaction, user) => {
     if(user.bot) return;
     const channel = reaction.message.channel;
@@ -13,8 +16,17 @@ module.exports = async (reaction, user) => {
         [ChannelType.GuildText, ChannelType.PrivateThread].includes(channel.type) &&
         channel.parentId == config.category
     ) {
-        const mafia = await Service.database.findMafia({
+        if(channelsCache.has(channel.id) && !channelsCache.get(channel.id).isMafia) {
+            return;
+        } 
+        const mafia = await Service.database.findMafia(channelsCache.has(channel.id) ? {
+            _id: channelsCache.get(channel.id).id
+        } : {
             text: channel.id, thread: channel.id
+        });
+        channelsCache.set(channel.id, {
+            id: mafia._id,
+            isMafia: true
         });
         if(!mafia) return;
         if(mafia.channels.thread == channel.id) {
@@ -42,7 +54,7 @@ async function VoteReaction(reaction, user, mafia) {
     if(!voteEmoji.includes(reaction.emoji.name)) return;
     const emojiIndex = voteEmoji.indexOf(reaction.emoji.name);
     console.log(emojiIndex)
-    reaction.users.remove(user.id).catch(() => { return; });
+    reaction.users.remove(user.id).catch((e) => { return console.log(e); });
     const vote = await Service.database.findVote({ activeVote: reaction.message.id });
     const voterId = mafia.members.findIndex(e => e.id == user.id);
     
