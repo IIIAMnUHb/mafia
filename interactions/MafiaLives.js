@@ -1,5 +1,5 @@
 const Interaction = require("../clases/Interaction");
-const { Routes, StringSelectMenuInteraction, messageLink, NewsChannel } = require('discord.js');
+const { Routes, StringSelectMenuInteraction } = require('discord.js');
 const Service = require("../services/Services");
 const { config } = require("../config");
 

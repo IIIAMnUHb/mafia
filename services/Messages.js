@@ -198,6 +198,10 @@ module.exports = class Messages {
                                     value: 'sendvote'
                                 },
                                 {
+                                    label: 'Удалить мафию',
+                                    value: 'kickmafia'
+                                },
+                                {
                                     label: 'Ограничить слоты',
                                     value: 'limit'
                                 },

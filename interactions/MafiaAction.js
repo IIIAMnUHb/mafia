@@ -1,5 +1,5 @@
 const Interaction = require("../clases/Interaction");
-const { Routes, StringSelectMenuInteraction, messageLink, NewsChannel, AttachmentBuilder, Collection } = require('discord.js');
+const { Routes, StringSelectMenuInteraction } = require('discord.js');
 const Service = require("../services/Services");
 const { config, database } = require("../config");
 
@@ -39,7 +39,7 @@ module.exports = class MafiaAction extends Interaction {
                 { body: Service.messages.generateMenu(mafia) }
             )
         }
-        
+        console.log('Mafia.Action', args)
         if (action == 'start') {
             if(mafia.state != 'picks') {
                 updateMessage(mafia);
@@ -288,6 +288,21 @@ module.exports = class MafiaAction extends Interaction {
             }).catch((e) => { return console.log(e) })
             updateMessage(mafia);
         } else if (action == 'randomroles') {
+            if(!args[1]) {
+                return interaction.reply({
+                    flags: ['Ephemeral'],
+                    content: "> Вы уверены что хотите **перемешать роли**?",
+                    components: [{
+                        type: 1,
+                        components: [{
+                            type: 2,
+                            label: 'Всё равно зашафлить',
+                            style: 2,
+                            custom_id: 'mafia.actions#randomroles#1',
+                        }]
+                    }]
+                }).catch(() => { return })
+            } 
             const roles = Service.functions.shuffle([
                 ...new Array(5).fill('civilian'),
                 ...new Array(2).fill('mafia'),
@@ -305,9 +320,10 @@ module.exports = class MafiaAction extends Interaction {
             mafia = await Service.database.findMafia({
                 _id: mafia._id
             });
-            await interaction.reply({
+            await interaction.update({
                 flags: ['Ephemeral'],
-                content: 'Зашафлено.'
+                content: '> Роли игроков **зашафлены**.',
+                components: []
             });
             updateMessage(mafia);
         } else if (action == 'kill') {
@@ -894,6 +910,57 @@ module.exports = class MafiaAction extends Interaction {
             const int = new limitInteraction();
             int.execute(interaction, []);
             updateMessage(mafia);
+        } else if (action == 'kickmafia') {
+            if(!args[1]) {
+                return interaction.reply({
+                    flags: ['Ephemeral'],
+                    content: "> Вы уверены что хотите **удалить мафию с сервера**?",
+                    components: [{
+                        type: 1,
+                        components: [{
+                            type: 2,
+                            label: 'Всё равно удалить',
+                            style: 4,
+                            custom_id: 'mafia.actions#kickmafia#1',
+                        }]
+                    }]
+                }).catch(() => { return })
+            } 
+            updateMessage(mafia);
+
+            const mafiaPlayers = mafia.members.filter(e => ['don','mafia'].includes(e.role));
+            
+            if(!mafiaPlayers.length) {
+                return interaction.reply({
+                    flags: 'Ephemeral',
+                    content: '> Роли еще **не зашафлены**!'
+                }).catch(() => { return });
+            }
+
+            await interaction.reply({
+                flags: 'Ephemeral',
+                content: '> Удаляем актуальную **мафию** с сервера мафии...'
+            });
+
+            const err = 0;
+            for(const player of mafiaPlayers) {
+                await interaction.client.rest.delete(
+                    Routes.guildMember(mafia.server.id, player.id)
+                ).catch(() => {
+                    err++;
+                    return;
+                })
+            }
+
+            interaction.reply({
+                flags: 'Ephemeral',
+                content: 
+                    err == 0 ? "Удаление мафии завершилось **без ошибок**. Вся мафия **удалена**" :
+                    err > 0 && err < 3 ? `Удаление мафии завершилось одной или двумя ошибками (**${err}**)` :
+                    err == 3 ? "Удаление мафии завершилось **с 3 ошибками**. Никто из мафии **не удалён**" :
+                    "Ошибок больше 3-х, кажется что то не так?"
+            }).catch(() => { return });
+
         }
     }
 }

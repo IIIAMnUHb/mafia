@@ -30,10 +30,10 @@ class Mafia extends Command {
                             name: "Городская",
                             value: "city"
                         },
-                        // {
-                        //     name: "Классическая",
-                        //     value: "classic"
-                        // },
+                        {
+                            name: "Классическая",
+                            value: "classic"
+                        },
                         {
                             name: "Лондон",
                             value: "london"
@@ -345,7 +345,7 @@ class Mafia extends Command {
             )
         } else if (subcommand == 'admin') {
             if(!interaction.member?.roles?.cache?.find(e => config.adm.includes(e.id))) {
-                return interaction.editReply({
+                return interaction.reply({
                     flags: ['Ephemeral'],
                     embeds:[{
                         title: 'Недостаточно прав',
@@ -359,7 +359,7 @@ class Mafia extends Command {
 
             const allMafias = await Service.database.findAllMafia();
             
-            interaction.editReply(Service.messages.administrateMafia(allMafias)).catch(() => { return; });
+            interaction.reply(Service.messages.administrateMafia(allMafias)).catch(() => { return; });
         }
     }
 }
