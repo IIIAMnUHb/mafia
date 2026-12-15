@@ -3,6 +3,7 @@ const { Routes, StringSelectMenuInteraction } = require('discord.js');
 const Service = require("../services/Services");
 const { config, database } = require("../config");
 
+const stoppingMafiaCache = new Map();
 module.exports = class MafiaAction extends Interaction {
     constructor() {
         super('mafia.actions');
@@ -782,7 +783,7 @@ module.exports = class MafiaAction extends Interaction {
         } else if (action == 'stop') {
             interaction.reply({
                 flags: ['Ephemeral'],
-                content: 'Выберите сторону',
+                content: '> Выберите **победившую** сторону',
                 components: [{
                     type: 1,
                     components: [
@@ -808,6 +809,13 @@ module.exports = class MafiaAction extends Interaction {
                 }]
             })
         } else if (action == 'delete') {
+            if(stoppingMafiaCache.has(mafia._id.toString())) {
+                return interaction.reply({
+                    flags: 'Ephemeral',
+                    content: '> Мафия уже **закрывается**.'
+                }).catch(() => { return; });
+            }
+            stoppingMafiaCache.set(mafia._id.toString(), true);
             interaction.update({ components: [] }).catch(() => { return; })
             const gameRoles = {
                 civilian: 'Мирный житель',
@@ -905,6 +913,8 @@ module.exports = class MafiaAction extends Interaction {
                     }
                 )
             )).catch(() => { return });
+            
+            stoppingMafiaCache.delete(mafia._id.toString());
         } else if (action == 'limit') {
             const limitInteraction = require('./MafiaSlots');
             const int = new limitInteraction();
