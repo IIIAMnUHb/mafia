@@ -710,7 +710,7 @@ module.exports = class MafiaAction extends Interaction {
                                         label: `Проверить ${(x.i+1).toString().padStart(2, '0')}`,
                                         value: `${x.i}`
                                     })),
-                                custom_id: `mafia.roleaction#commissar#${mafia._id}`
+                                custom_id: `mafia.roleaction#commissar#${mafia._id}#${Date.now()/1000+(60*3)}`
                             }]
                         }]
                     }).catch(() => { return });
@@ -737,7 +737,7 @@ module.exports = class MafiaAction extends Interaction {
                                         label: `Лечить ${(x.i+1).toString().padStart(2, '0')}`,
                                         value: `${x.i}`
                                     })),
-                                custom_id: `mafia.roleaction#doctor#${mafia._id}`
+                                custom_id: `mafia.roleaction#doctor#${mafia._id}#${Date.now()/1000+(60*3)}`
                             }]
                         }]
                     }).catch(() => { return });

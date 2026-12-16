@@ -14,7 +14,7 @@ module.exports = class MafiaRoleAction extends Interaction {
      * @param {Array<string>} args 
      */
     async execute(interaction, args) {
-        const [ role, mafiaId ] = args;
+        const [ role, mafiaId, expire ] = args;
         let mafia = await Service.database.findMafia({
             _id: new ObjectId(mafiaId)
         });
@@ -26,6 +26,20 @@ module.exports = class MafiaRoleAction extends Interaction {
         };
 
         if(interaction.isStringSelectMenu()) {
+            if(mafia.time != 'night' || Number(expire)*1000 < Date.now()) {
+                return interaction.update({
+                    components: [{
+                        type: 1,
+                        components: [{
+                            type: 2,
+                            label: 'Вы не успели сделать выбор',
+                            style: 4,
+                            custom_id: Date.now().toString(),
+                            disabled: true
+                        }]
+                    }]
+                }).catch(() => { return });
+            }
             const playerID = Number(interaction.values[0]);
             if(role == 'commissar') {
                 const member = mafia.members[playerID];
